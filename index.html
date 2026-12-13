@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KaloriAI · Akıllı Kalori & Besin Analizi</title>
+  <meta name="description" content="Yemeğinin fotoğrafını çek veya galeriden yükle; kalori, protein, karbonhidrat, yağ, vitaminler ve diyetisyen yorumunu saniyeler içinde öğren." />
+
+  <!-- iOS / iPhone PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KaloriAI" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Hidden Native iPhone/Android Camera & Gallery Pickers -->
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+    <input id="galleryInput" type="file" accept="image/*" class="sr-only" />
+
+    <!-- Main Dynamic View -->
+    <main id="mainContent" class="main-content"></main>
+
+    <!-- Floating Bottom Navigation -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Ana menü">
+      <button class="nav-btn active" data-tab="dashboard" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </span>
+        <span class="nav-label">Özet</span>
+      </button>
+      <button class="nav-btn nav-highlight" data-tab="analyze" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        </span>
+        <span class="nav-label">Analiz Et</span>
+      </button>
+      <button class="nav-btn" data-tab="history" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/></svg>
+        </span>
+        <span class="nav-label">Geçmiş</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+        </span>
+        <span class="nav-label">Ayarlar</span>
+      </button>
+    </nav>
+
+    <!-- Fullscreen Nutrition Detail Sheet -->
+    <div id="detailOverlay" class="detail-overlay hidden" role="dialog" aria-modal="true"></div>
+
+    <!-- Custom Food Modal -->
+    <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Özel Yemek Ekle</h3>
+          <button id="closeCustomModal" class="icon-circle-btn" type="button" aria-label="Kapat">✕</button>
+        </div>
+        <div class="form-stack">
+          <label class="field-group">
+            <span>Yemek Adı</span>
+            <input id="cfName" type="text" placeholder="Örn. Ev Yapımı Börek" />
+          </label>
+          <label class="field-group">
+            <span>Kalori (kcal)</span>
+            <input id="cfCal" type="number" inputmode="numeric" value="350" />
+          </label>
+          <div class="grid-3">
+            <label class="field-group">
+              <span>Protein (g)</span>
+              <input id="cfPro" type="number" inputmode="decimal" value="20" />
+            </label>
+            <label class="field-group">
+              <span>Karb (g)</span>
+              <input id="cfCarb" type="number" inputmode="decimal" value="35" />
+            </label>
+            <label class="field-group">
+              <span>Yağ (g)</span>
+              <input id="cfFat" type="number" inputmode="decimal" value="12" />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="cancelCustomBtn" class="btn btn-ghost" type="button">İptal</button>
+            <button id="confirmCustomBtn" class="btn btn-primary" type="button">Devam Et</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
