@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaloriai-pwa-v1';
+const CACHE_NAME = 'kaloriai-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

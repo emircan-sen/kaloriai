@@ -188,8 +188,8 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = async () => {
-        // Main 1024px canvas for AI & display
-        const maxDim = 1024;
+        // Fast 640px canvas for AI upload (~4x smaller & much faster over mobile data)
+        const maxDim = 640;
         const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
@@ -197,7 +197,7 @@
         canvas.width = w;
         canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
 
         // Compact 320px thumbnail for localStorage persistence
         const tScale = Math.min(320 / img.width, 320 / img.height, 1);
@@ -786,8 +786,8 @@
         </div>
 
         <div class="seg-row seg-2">
-          <button class="seg-btn ${state.model === 'auto' ? 'active-soft' : ''}" data-model="auto" type="button">Otomatik (En Güncel)</button>
-          <button class="seg-btn ${state.model === 'gemini-2.5-flash' ? 'active-soft' : ''}" data-model="gemini-2.5-flash" type="button">Gemini 2.5 Flash</button>
+          <button class="seg-btn ${state.model === 'auto' ? 'active-soft' : ''}" data-model="auto" type="button">⚡ Ultra Hızlı (Önerilen)</button>
+          <button class="seg-btn ${state.model === 'gemini-2.5-flash' ? 'active-soft' : ''}" data-model="gemini-2.5-flash" type="button">🎯 Gemini 2.5 Flash</button>
         </div>
 
         <button id="saveTestKeyBtn" class="btn btn-primary btn-full" type="button" ${state.isTestingKey ? 'disabled' : ''}>

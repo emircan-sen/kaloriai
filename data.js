@@ -934,12 +934,21 @@ window.KaloriData = (() => {
     return { primary, summary: summaryMap[primary], suggestions };
   }
 
-  // Live Gemini Vision API with dynamic model auto-discovery
+  // Live Gemini Vision API with dynamic model auto-discovery + fast mode
   const Gemini = (() => {
+    const CACHED_MODEL_KEY = 'kaloriai_fast_model_v2';
     let cachedKey = null;
     let cachedModels = [];
 
-    function modelPriority(name) {
+    function getSavedWorkingModel() {
+      try { return localStorage.getItem(CACHED_MODEL_KEY) || ''; } catch { return ''; }
+    }
+
+    function saveWorkingModel(model) {
+      try { localStorage.setItem(CACHED_MODEL_KEY, model); } catch {}
+    }
+
+    function modelPriority(name, preferSpeed = true) {
       const n = name.toLowerCase();
       const isPrev = n.includes('preview') || n.includes('exp') || n.includes('-001') || n.includes('-002');
       const isLite = n.includes('lite');
@@ -947,15 +956,27 @@ window.KaloriData = (() => {
       const isPro = n.includes('pro');
 
       let tier = 9;
-      if (n === 'gemini-2.5-flash') tier = 0;
-      else if (n === 'gemini-flash-latest') tier = 1;
-      else if (isFlash && !isLite && !isPrev) tier = 2;
-      else if (n === 'gemini-2.5-flash-lite') tier = 3;
-      else if (isFlash && isLite && !isPrev) tier = 4;
-      else if (isFlash && !isLite && isPrev) tier = 5;
-      else if (isFlash && isLite && isPrev) tier = 6;
-      else if (isPro && !isPrev) tier = 7;
-      else if (isPro) tier = 8;
+      if (preferSpeed) {
+        if (n === 'gemini-2.5-flash-lite') tier = 0;
+        else if (n === 'gemini-2.5-flash') tier = 1;
+        else if (isFlash && isLite && !isPrev) tier = 2;
+        else if (n === 'gemini-flash-latest') tier = 3;
+        else if (isFlash && !isLite && !isPrev) tier = 4;
+        else if (isFlash && isLite && isPrev) tier = 5;
+        else if (isFlash && !isLite && isPrev) tier = 6;
+        else if (isPro && !isPrev) tier = 7;
+        else if (isPro) tier = 8;
+      } else {
+        if (n === 'gemini-2.5-flash') tier = 0;
+        else if (n === 'gemini-flash-latest') tier = 1;
+        else if (isFlash && !isLite && !isPrev) tier = 2;
+        else if (n === 'gemini-2.5-flash-lite') tier = 3;
+        else if (isFlash && isLite && !isPrev) tier = 4;
+        else if (isFlash && !isLite && isPrev) tier = 5;
+        else if (isFlash && isLite && isPrev) tier = 6;
+        else if (isPro && !isPrev) tier = 7;
+        else if (isPro) tier = 8;
+      }
 
       const m = n.match(/gemini-(\d+)(?:\.(\d+))?/);
       const major = m ? parseInt(m[1], 10) : 1;
@@ -964,9 +985,9 @@ window.KaloriData = (() => {
       return tier * 100 + versionScore;
     }
 
-    async function fetchAvailableModels(cleanKey, forceRefresh = false) {
+    async function fetchAvailableModels(cleanKey, forceRefresh = false, preferSpeed = true) {
       if (!forceRefresh && cachedKey === cleanKey && cachedModels.length > 0) {
-        return cachedModels;
+        return [...cachedModels].sort((a, b) => modelPriority(a, preferSpeed) - modelPriority(b, preferSpeed));
       }
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}&pageSize=100`);
@@ -978,7 +999,7 @@ window.KaloriData = (() => {
           .map((m) => String(m.name || '').replace(/^models\//, '').trim())
           .filter((name) => name.startsWith('gemini-') && !excluded.some((ex) => name.toLowerCase().includes(ex)));
 
-        const ranked = [...new Set(list)].sort((a, b) => modelPriority(a) - modelPriority(b));
+        const ranked = [...new Set(list)].sort((a, b) => modelPriority(a, preferSpeed) - modelPriority(b, preferSpeed));
         if (ranked.length > 0) {
           cachedKey = cleanKey;
           cachedModels = ranked;
@@ -993,11 +1014,12 @@ window.KaloriData = (() => {
       const cleanKey = (apiKey || '').trim();
       if (!cleanKey) return { ok: false, message: 'Lütfen önce API anahtarını yapıştır.' };
       try {
-        const models = await fetchAvailableModels(cleanKey, true);
+        const models = await fetchAvailableModels(cleanKey, true, true);
         if (models.length > 0) {
+          saveWorkingModel(models[0]);
           return {
             ok: true,
-            message: `Bağlantı başarılı! Aktif model: ${models[0]} (+${Math.max(0, models.length - 1)} yedek model hazır)`
+            message: `Bağlantı başarılı! Hızlı model hazır: ${models[0]} (+${Math.max(0, models.length - 1)} yedek)`
           };
         }
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
@@ -1055,8 +1077,18 @@ window.KaloriData = (() => {
       };
     }
 
-    async function callSingle(model, cleanKey, prompt, base64, useJsonMime) {
+    async function callSingle(model, cleanKey, prompt, base64, { useJsonMime = true, disableThinking = true } = {}) {
       try {
+        const genConfig = {
+          temperature: 0.2,
+          maxOutputTokens: 900
+        };
+        if (useJsonMime) genConfig.responseMimeType = 'application/json';
+        // Disabling thinking on 2.5-flash cuts analysis latency from ~10s down to ~2s
+        if (disableThinking && /gemini-2\.5|gemini-3/i.test(model)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`,
           {
@@ -1069,9 +1101,7 @@ window.KaloriData = (() => {
                   { inlineData: { mimeType: 'image/jpeg', data: base64 } }
                 ]
               }],
-              generationConfig: useJsonMime
-                ? { temperature: 0.2, responseMimeType: 'application/json' }
-                : { temperature: 0.2 }
+              generationConfig: genConfig
             })
           }
         );
@@ -1090,6 +1120,9 @@ window.KaloriData = (() => {
         if (res.status === 401 || res.status === 403 || (res.status === 400 && /api key/i.test(msg))) {
           return { status: 'auth', message: `API anahtarı geçersiz veya yetkisiz (${msg || 'HTTP ' + res.status}). Ayarlardan kontrol edebilirsin.` };
         }
+        if (res.status === 400 && disableThinking && /thinking/i.test(msg)) {
+          return { status: 'retry_no_thinking' };
+        }
         if (res.status === 400 && useJsonMime && /json/i.test(msg)) {
           return { status: 'retry_plain' };
         }
@@ -1107,57 +1140,58 @@ window.KaloriData = (() => {
       const cleanKey = (apiKey || '').trim();
       if (!cleanKey) return { ok: false, error: 'Gemini API anahtarı girilmemiş.' };
 
-      const noteLine = userNote.trim() ? `\nKullanıcının ek notu: "${userNote.trim()}"` : '';
-      const prompt = `Sen uzman bir Türk diyetisyen ve besin analisti yapay zekasın.
-Bu fotoğraftaki yemeği, içeceği veya paketli gıdayı dikkatlice incele ve besin değerlerini olabildiğince gerçekçi hesapla.${noteLine}
-Eğer fotoğrafta paketli bir ürün varsa (ör. hazır noodle, bardak noodle, çikolata, bisküvi, içecek vb.) markasını, ürün çeşidini ve görünüyorsa etiket/gramaj bilgisini okuyarak o ürüne ait gerçekçi besin değerlerini ver.
-Yanıtını SADECE geçerli bir JSON objesi olarak ver (markdown veya ekstra açıklama OLMASIN).
+      const noteLine = userNote.trim() ? ` Not: "${userNote.trim()}".` : '';
+      const prompt = `Uzman Türk diyetisyensin. Fotoğraftaki yemek/içecek veya paketli ürünü (marka/gramaj dahil) analiz et.${noteLine} SADECE geçerli Türkçe JSON döndür:
+{"dishName":"Ad","category":"Ana Yemek|Kahvaltı|Fit & Protein|Fast Food|Çorba & Salata|Tatlı & İçecek","emoji":"🍽️","portionDescription":"1 Porsiyon (g)","portionGrams":250,"calories":450,"protein":25,"carbs":45,"fat":16,"fiber":4,"sugar":5,"sodiumMg":650,"healthScore":7.8,"glycemicIndex":"Düşük|Orta|Yüksek","ingredients":[{"name":"Malzeme","portion":"100 g","calories":200,"protein":15}],"vitaminsAndMinerals":[{"name":"Vitamin","amount":"%30 GD","benefit":"Kısa fayda","emoji":"⚡"}],"nutritionistNote":"2 cümlelik net diyetisyen yorumu.","tips":["Öneri 1","Öneri 2"],"allergens":["Gluten"]}
+Yiyecek yoksa dishName:"Yemek Tespit Edilemedi", calories:0. 2-4 malzeme, 3 vitamin yaz.`;
 
-JSON şeması (tüm alanlar Türkçe):
-{
-  "dishName": "Yemeğin veya ürünün net Türkçe adı",
-  "category": "Ana Yemek | Kahvaltı | Fit & Protein | Fast Food | Çorba & Salata | Tatlı & İçecek",
-  "emoji": "yemeğe uygun tek emoji",
-  "portionDescription": "Örn: 1 Bardak (65 g) veya 1 Orta Tabak (340 g)",
-  "portionGrams": 340,
-  "calories": 520,
-  "protein": 32.5,
-  "carbs": 48.0,
-  "fat": 21.0,
-  "fiber": 5.2,
-  "sugar": 6.0,
-  "sodiumMg": 740,
-  "healthScore": 8.2,
-  "glycemicIndex": "Düşük | Orta | Yüksek",
-  "ingredients": [
-    {"name": "Malzeme adı", "portion": "150 g", "calories": 240, "protein": 28.0}
-  ],
-  "vitaminsAndMinerals": [
-    {"name": "B12 Vitamini", "amount": "%45 GD", "benefit": "Kısa fayda açıklaması", "emoji": "⚡"}
-  ],
-  "nutritionistNote": "2-3 cümlelik samimi, bilgilendirici Türkçe diyetisyen değerlendirmesi.",
-  "tips": ["Pratik öneri 1", "Pratik öneri 2"],
-  "allergens": ["Gluten", "Süt"]
-}`;
-
-      const discovered = await fetchAvailableModels(cleanKey);
-      const models = [];
-      if (preferredModel && preferredModel !== 'auto' && (discovered.length === 0 || discovered.includes(preferredModel))) {
-        models.push(preferredModel);
-      }
-      discovered.slice(0, 6).forEach((m) => { if (!models.includes(m)) models.push(m); });
-      if (models.length === 0) {
-        ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'].forEach((m) => models.push(m));
+      const preferSpeed = preferredModel === 'auto';
+      // Fast path: try saved working model immediately without extra discovery round-trip
+      const fastList = [];
+      if (preferredModel && preferredModel !== 'auto') {
+        fastList.push(preferredModel);
+      } else {
+        const saved = getSavedWorkingModel();
+        if (saved) fastList.push(saved);
+        fastList.push('gemini-2.5-flash-lite', 'gemini-2.5-flash');
       }
 
+      const tryModel = async (model) => {
+        let out = await callSingle(model, cleanKey, prompt, base64Jpeg, { useJsonMime: true, disableThinking: true });
+        if (out.status === 'retry_no_thinking') {
+          out = await callSingle(model, cleanKey, prompt, base64Jpeg, { useJsonMime: true, disableThinking: false });
+        }
+        if (out.status === 'retry_plain') {
+          out = await callSingle(model, cleanKey, prompt, base64Jpeg, { useJsonMime: false, disableThinking: false });
+        }
+        return out;
+      };
+
+      const tried = new Set();
       let quotaErr = null;
       let realErr = null;
-      for (const model of models) {
-        let out = await callSingle(model, cleanKey, prompt, base64Jpeg, true);
-        if (out.status === 'retry_plain') {
-          out = await callSingle(model, cleanKey, prompt, base64Jpeg, false);
+
+      for (const model of [...new Set(fastList)]) {
+        tried.add(model);
+        const out = await tryModel(model);
+        if (out.status === 'ok') {
+          if (preferSpeed) saveWorkingModel(model);
+          return { ok: true, result: out.result };
         }
-        if (out.status === 'ok') return { ok: true, result: out.result };
+        if (out.status === 'auth') return { ok: false, error: out.message };
+        if (out.status === 'quota' && !quotaErr) quotaErr = out.message;
+        if (out.status === 'other' && !realErr) realErr = out.message;
+      }
+
+      // Fallback: dynamically discover live models if fast path failed
+      const discovered = await fetchAvailableModels(cleanKey, false, preferSpeed);
+      for (const model of discovered.filter((m) => !tried.has(m)).slice(0, 4)) {
+        tried.add(model);
+        const out = await tryModel(model);
+        if (out.status === 'ok') {
+          saveWorkingModel(model);
+          return { ok: true, result: out.result };
+        }
         if (out.status === 'auth') return { ok: false, error: out.message };
         if (out.status === 'quota' && !quotaErr) quotaErr = out.message;
         if (out.status === 'other' && !realErr) realErr = out.message;
@@ -1165,7 +1199,7 @@ JSON şeması (tüm alanlar Türkçe):
 
       return {
         ok: false,
-        error: quotaErr || realErr || `Uygun aktif Gemini modeli bulunamadı (denenen: ${models.join(', ')}).`
+        error: quotaErr || realErr || `Uygun aktif Gemini modeli bulunamadı (denenen: ${[...tried].join(', ')}).`
       };
     }
 
