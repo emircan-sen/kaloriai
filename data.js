@@ -809,6 +809,298 @@ window.KaloriData = (() => {
         tips: ['Şurup yerine tarçın kullanarak sıfır şekerle lezzet katabilirsin.'],
         allergens: ['Süt']
       }
+    },
+    {
+      id: 'cig_kofte_durum',
+      tone: 'RED_SAUCE',
+      keywords: ['çiğ köfte', 'cig kofte', 'dürüm', 'lavaş', 'nar ekşisi'],
+      result: {
+        dishName: 'Çiğ Köfte Dürüm',
+        category: 'Fast Food',
+        emoji: '🌯',
+        portionDescription: '1 Adet Dürüm (220 g)',
+        portionGrams: 220,
+        calories: 410,
+        protein: 11.5,
+        carbs: 68,
+        fat: 9.5,
+        fiber: 7.2,
+        sugar: 6.5,
+        sodiumMg: 890,
+        healthScore: 7.4,
+        glycemicIndex: 'Orta',
+        ingredients: [
+          { name: 'Etsiz Çiğ Köfte (Bulgur)', portion: '110 g', calories: 215, protein: 6.5 },
+          { name: 'Lavaş Ekmeği', portion: '70 g', calories: 175, protein: 4.5 },
+          { name: 'Marul, Nane, Limon, Nar Ekşisi', portion: '40 g', calories: 20, protein: 0.5 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Diyet Lifi', amount: '7.2 g', benefit: 'Bulgur ve yeşilliklerden güçlü tokluk', emoji: '🌾' },
+          { name: 'C Vitamini', amount: '%30 GD', benefit: 'Limon ve taze yeşilliklerden', emoji: '🍋' },
+          { name: 'B1 & B3 Vitamini', amount: '%24 GD', benefit: 'Tam bulgurdan enerji metabolizması', emoji: '⚡' }
+        ],
+        nutritionistNote: 'Düşük yağlı, bitkisel lif zengini ve fast-food alternatifleri içinde oldukça hafif bir seçenek! Nar ekşisi sosunu abartmadığında çok dengeli kalır.',
+        tips: ['Yanında 1 bardak ayran içerek protein ve kalsiyum dengesini tamamlayabilirsin.'],
+        allergens: ['Gluten', 'Ceviz (Bazı tariflerde)']
+      }
+    },
+    {
+      id: 'kiymali_borek',
+      tone: 'GOLDEN_WARM',
+      keywords: ['börek', 'borek', 'su böreği', 'kol böreği', 'kıymalı börek', 'peynirli börek'],
+      result: {
+        dishName: 'Kıymalı / Peynirli Börek (2 Dilim)',
+        category: 'Kahvaltı',
+        emoji: '🥐',
+        portionDescription: '2 Orta Dilim (180 g)',
+        portionGrams: 180,
+        calories: 515,
+        protein: 17,
+        carbs: 48,
+        fat: 28,
+        fiber: 2.2,
+        sugar: 2.8,
+        sodiumMg: 780,
+        healthScore: 5.5,
+        glycemicIndex: 'Yüksek',
+        ingredients: [
+          { name: 'Yufka & Sos (Yağ/Süt)', portion: '120 g', calories: 365, protein: 8.5 },
+          { name: 'Kıymalı veya Peynirli İç Harç', portion: '60 g', calories: 150, protein: 8.5 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Kalsiyum / Demir', amount: '%18 GD', benefit: 'İç harcına göre mineral desteği', emoji: '🦴' },
+          { name: 'B12 Vitamini', amount: '%25 GD', benefit: 'Enerji desteği', emoji: '⚡' }
+        ],
+        nutritionistNote: 'Lezzetli ama hamur ve yağ oranı yüksek bir kahvaltılık. Yanında bol söğüş sebze ve şekersiz çay/ayranla tüketmek kan şekerini dengeler.',
+        tips: ['Porsiyonu 1 dilim tutup yanına 1 haşlanmış yumurta eklersen çok daha uzun tok kalırsın.'],
+        allergens: ['Gluten', 'Süt', 'Yumurta']
+      }
+    },
+    {
+      id: 'kumpir',
+      tone: 'COLORFUL_MIX',
+      keywords: ['kumpir', 'patates', 'fırın patates', 'ortaköy'],
+      result: {
+        dishName: 'Karışık Kumpir',
+        category: 'Fast Food',
+        emoji: '🥔',
+        portionDescription: '1 Büyük Kumpir (480 g)',
+        portionGrams: 480,
+        calories: 820,
+        protein: 22,
+        carbs: 92,
+        fat: 40,
+        fiber: 8.5,
+        sugar: 7.5,
+        sodiumMg: 1240,
+        healthScore: 5.8,
+        glycemicIndex: 'Yüksek',
+        ingredients: [
+          { name: 'Fırın Patates, Tereyağı & Kaşar', portion: '320 g', calories: 560, protein: 16 },
+          { name: 'Rus Salatası, Mısır, Zeytin, Sosis', portion: '160 g', calories: 260, protein: 6 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Potasyum', amount: '%42 GD', benefit: 'Patatesten güçlü elektrolit desteği', emoji: '⚡' },
+          { name: 'C Vitamini', amount: '%35 GD', benefit: 'Fırın patates ve garnitürlerden', emoji: '🥔' }
+        ],
+        nutritionistNote: 'Yüksek enerjili, doyurucu bir öğün. Mayonezli mezeler yerine mısır, bezelye, kısır ve bol turşu seçerek 200 kcal hafifletebilirsin.',
+        tips: ['Tereyağını ve mayonezli sosları azaltmak kumpiri çok daha sağlıklı yapar.'],
+        allergens: ['Süt', 'Yumurta (Mayonez)']
+      }
+    },
+    {
+      id: 'haslanmis_yumurta',
+      tone: 'CREAMY_WHITE',
+      keywords: ['yumurta', 'haşlanmış yumurta', 'haslanmis', 'egg', 'kahvaltı'],
+      result: {
+        dishName: 'Haşlanmış Yumurta (2 Adet)',
+        category: 'Kahvaltı',
+        emoji: '🥚',
+        portionDescription: '2 Büyük Boy (110 g)',
+        portionGrams: 110,
+        calories: 155,
+        protein: 13.2,
+        carbs: 1.1,
+        fat: 10.6,
+        fiber: 0,
+        sugar: 0.8,
+        sodiumMg: 140,
+        healthScore: 9.6,
+        glycemicIndex: 'Düşük',
+        ingredients: [
+          { name: 'Haşlanmış Yumurta (2 adet)', portion: '110 g', calories: 155, protein: 13.2 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Kolin', amount: '%54 GD', benefit: 'Beyin ve hafıza için altın besin', emoji: '🧠' },
+          { name: 'B12 & D Vitamini', amount: '%46 GD', benefit: 'Enerji ve bağışıklık desteği', emoji: '☀️' },
+          { name: 'Selenyum', amount: '%56 GD', benefit: 'Antioksidan koruma', emoji: '🛡️' }
+        ],
+        nutritionistNote: 'Doğanın en kaliteli ve biyoyararlılığı en yüksek protein kaynaklarından biri! Düşük kalorisiyle mükemmel tokluk sağlar.',
+        tips: ['Üzerine biraz karabiber ve kekik serpip yeşilliklerle harika bir sabah öğünü yapabilirsin.'],
+        allergens: ['Yumurta']
+      }
+    },
+    {
+      id: 'ayran',
+      tone: 'CREAMY_WHITE',
+      keywords: ['ayran', 'içecek', 'yoğurt', 'probiyotik'],
+      result: {
+        dishName: 'Ayran (1 Büyük Bardak)',
+        category: 'Tatlı & İçecek',
+        emoji: '🥛',
+        portionDescription: '1 Bardak (300 ml)',
+        portionGrams: 300,
+        calories: 110,
+        protein: 6.2,
+        carbs: 8.5,
+        fat: 5.5,
+        fiber: 0,
+        sugar: 7.5,
+        sodiumMg: 480,
+        healthScore: 8.8,
+        glycemicIndex: 'Düşük',
+        ingredients: [
+          { name: 'Yoğurt, Su, Az Tuz', portion: '300 ml', calories: 110, protein: 6.2 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Kalsiyum', amount: '%22 GD', benefit: 'Kemik ve diş sağlığı', emoji: '🦴' },
+          { name: 'Probiyotikler', amount: 'Yüksek', benefit: 'Bağırsak ve sindirim dostu', emoji: '💚' }
+        ],
+        nutritionistNote: 'Şekerli gazlı içecekler yerine tercih edilebilecek en ferah, probiyotik ve protein destekli geleneksel içecek!',
+        tips: ['Yemeklerin yanında içmek kan şekerinin ani yükselmesini dengeler.'],
+        allergens: ['Süt']
+      }
+    },
+    {
+      id: 'ev_yogurdu',
+      tone: 'CREAMY_WHITE',
+      keywords: ['yoğurt', 'yogurt', 'süzme yoğurt', 'cacık', 'kase'],
+      result: {
+        dishName: 'Ev Yoğurdu (1 Orta Kase)',
+        category: 'Fit & Protein',
+        emoji: '🥣',
+        portionDescription: '1 Kase (200 g)',
+        portionGrams: 200,
+        calories: 126,
+        protein: 7.5,
+        carbs: 9.5,
+        fat: 6.4,
+        fiber: 0,
+        sugar: 8.5,
+        sodiumMg: 95,
+        healthScore: 9.3,
+        glycemicIndex: 'Düşük',
+        ingredients: [
+          { name: 'Doğal Yoğurt', portion: '200 g', calories: 126, protein: 7.5 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Kalsiyum', amount: '%26 GD', benefit: 'Güçlü kemik ve kas kasılması', emoji: '🥛' },
+          { name: 'B2 & B12 Vitamini', amount: '%28 GD', benefit: 'Enerji metabolizması', emoji: '⚡' },
+          { name: 'Canlı Probiyotik', amount: 'Yüksek', benefit: 'Bağışıklık ve bağırsak florası', emoji: '💚' }
+        ],
+        nutritionistNote: 'Hem yemeklerin yanında hem ara öğünlerde sindirimi rahatlatan, protein ve kalsiyum deposu harika bir besin.',
+        tips: ['İçine tarçın, chia veya yarım muz ekleyerek tatlı krizlerini sağlıklıca bastırabilirsin.'],
+        allergens: ['Süt']
+      }
+    },
+    {
+      id: 'muz',
+      tone: 'GOLDEN_WARM',
+      keywords: ['muz', 'meyve', 'banana', 'ara öğün', 'spor öncesi'],
+      result: {
+        dishName: 'Muz (1 Orta Boy)',
+        category: 'Tatlı & İçecek',
+        emoji: '🍌',
+        portionDescription: '1 Adet (118 g)',
+        portionGrams: 118,
+        calories: 105,
+        protein: 1.3,
+        carbs: 27,
+        fat: 0.4,
+        fiber: 3.1,
+        sugar: 14.4,
+        sodiumMg: 1,
+        healthScore: 9.2,
+        glycemicIndex: 'Orta',
+        ingredients: [
+          { name: 'Taze Muz', portion: '118 g', calories: 105, protein: 1.3 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Potasyum', amount: '%12 GD', benefit: 'Kas kramplarını önler', emoji: '⚡' },
+          { name: 'B6 Vitamini', amount: '%22 GD', benefit: 'Enerji ve serotonin desteği', emoji: '✨' },
+          { name: 'Prebiyotik Lif', amount: '3.1 g', benefit: 'Sindirim desteği', emoji: '🌱' }
+        ],
+        nutritionistNote: 'Antrenmandan 30-45 dakika önce temiz ve hızlı enerji almak için doğanın en pratik yakıtı!',
+        tips: ['1 tatlı kaşığı fıstık ezmesiyle birleştirirsen çok daha uzun tok tutar.'],
+        allergens: ['Bilinen yaygın alerjen yok']
+      }
+    },
+    {
+      id: 'etli_nohut',
+      tone: 'RED_SAUCE',
+      keywords: ['nohut', 'etli nohut', 'kuru fasulye', 'ev yemeği', 'bakliyat'],
+      result: {
+        dishName: 'Etli Nohut Yemeği',
+        category: 'Ana Yemek',
+        emoji: '🍲',
+        portionDescription: '1 Tabak (260 g)',
+        portionGrams: 260,
+        calories: 365,
+        protein: 21.5,
+        carbs: 42,
+        fat: 12,
+        fiber: 9.5,
+        sugar: 4.5,
+        sodiumMg: 680,
+        healthScore: 9.0,
+        glycemicIndex: 'Düşük',
+        ingredients: [
+          { name: 'Haşlanmış Nohut', portion: '170 g', calories: 220, protein: 11.5 },
+          { name: 'Kuşbaşı Dana Eti', portion: '50 g', calories: 105, protein: 9.5 },
+          { name: 'Domates Salçası, Soğan, Zeytinyağı', portion: '40 g', calories: 40, protein: 0.5 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'Diyet Lifi', amount: '9.5 g', benefit: 'Uzun tokluk ve bağırsak sağlığı', emoji: '🌾' },
+          { name: 'Folat & Demir', amount: '%42 GD', benefit: 'Kan yapımı ve zindelik', emoji: '🩸' },
+          { name: 'B12 Vitamini', amount: '%38 GD', benefit: 'Kırmızı etten enerji desteği', emoji: '⚡' }
+        ],
+        nutritionistNote: 'Hem hayvansal hem bitkisel proteinin ve yüksek lifin buluştuğu, kan şekerini yavaş yükselten şahane bir ev yemeği!',
+        tips: ['Yanında turşu veya cacık ile nefis ve dengeli bir akşam yemeği olur.'],
+        allergens: ['Bilinen yaygın alerjen yok']
+      }
+    },
+    {
+      id: 'kisir',
+      tone: 'RED_SAUCE',
+      keywords: ['kısır', 'kisir', 'bulgur', 'salata', 'mercimek köftesi'],
+      result: {
+        dishName: 'Bol Yeşillikli Kısır',
+        category: 'Çorba & Salata',
+        emoji: '🥗',
+        portionDescription: '1 Orta Kase (220 g)',
+        portionGrams: 220,
+        calories: 310,
+        protein: 8.2,
+        carbs: 46,
+        fat: 10.5,
+        fiber: 6.4,
+        sugar: 4.8,
+        sodiumMg: 520,
+        healthScore: 8.6,
+        glycemicIndex: 'Düşük',
+        ingredients: [
+          { name: 'İnce Bulgur & Salça', portion: '140 g', calories: 215, protein: 6.8 },
+          { name: 'Maydanoz, Taze Soğan, Domates, Marul', portion: '70 g', calories: 25, protein: 1.4 },
+          { name: 'Zeytinyağı & Limon / Nar Ekşisi', portion: '10 g', calories: 70, protein: 0 }
+        ],
+        vitaminsAndMinerals: [
+          { name: 'C Vitamini', amount: '%45 GD', benefit: 'Maydanoz, domates ve limondan', emoji: '🍋' },
+          { name: 'Diyet Lifi', amount: '6.4 g', benefit: 'Tam tahıl bulgurdan uzun tokluk', emoji: '🌾' }
+        ],
+        nutritionistNote: 'Lif ve antioksidan açısından zengin, zeytinyağlı nefis bir geleneksel tabak!',
+        tips: ['Yanında 1 kase yoğurt veya ızgara tavuk ekleyerek tam bir ana öğüne dönüştürebilirsin.'],
+        allergens: ['Gluten']
+      }
     }
   ];
 
@@ -1089,18 +1381,18 @@ window.KaloriData = (() => {
           genConfig.thinkingConfig = { thinkingBudget: 0 };
         }
 
+        const parts = [{ text: prompt }];
+        if (base64) {
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: base64 } });
+        }
+
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cleanKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inlineData: { mimeType: 'image/jpeg', data: base64 } }
-                ]
-              }],
+              contents: [{ parts }],
               generationConfig: genConfig
             })
           }
@@ -1136,17 +1428,11 @@ window.KaloriData = (() => {
       }
     }
 
-    async function analyzePhoto(base64Jpeg, apiKey, preferredModel = 'auto', userNote = '') {
+    async function runPromptWithFallback(prompt, base64Jpeg, apiKey, preferredModel = 'auto') {
       const cleanKey = (apiKey || '').trim();
       if (!cleanKey) return { ok: false, error: 'Gemini API anahtarı girilmemiş.' };
 
-      const noteLine = userNote.trim() ? ` Not: "${userNote.trim()}".` : '';
-      const prompt = `Uzman Türk diyetisyensin. Fotoğraftaki yemek/içecek veya paketli ürünü (marka/gramaj dahil) analiz et.${noteLine} SADECE geçerli Türkçe JSON döndür:
-{"dishName":"Ad","category":"Ana Yemek|Kahvaltı|Fit & Protein|Fast Food|Çorba & Salata|Tatlı & İçecek","emoji":"🍽️","portionDescription":"1 Porsiyon (g)","portionGrams":250,"calories":450,"protein":25,"carbs":45,"fat":16,"fiber":4,"sugar":5,"sodiumMg":650,"healthScore":7.8,"glycemicIndex":"Düşük|Orta|Yüksek","ingredients":[{"name":"Malzeme","portion":"100 g","calories":200,"protein":15}],"vitaminsAndMinerals":[{"name":"Vitamin","amount":"%30 GD","benefit":"Kısa fayda","emoji":"⚡"}],"nutritionistNote":"2 cümlelik net diyetisyen yorumu.","tips":["Öneri 1","Öneri 2"],"allergens":["Gluten"]}
-Yiyecek yoksa dishName:"Yemek Tespit Edilemedi", calories:0. 2-4 malzeme, 3 vitamin yaz.`;
-
       const preferSpeed = preferredModel === 'auto';
-      // Fast path: try saved working model immediately without extra discovery round-trip
       const fastList = [];
       if (preferredModel && preferredModel !== 'auto') {
         fastList.push(preferredModel);
@@ -1183,7 +1469,6 @@ Yiyecek yoksa dishName:"Yemek Tespit Edilemedi", calories:0. 2-4 malzeme, 3 vita
         if (out.status === 'other' && !realErr) realErr = out.message;
       }
 
-      // Fallback: dynamically discover live models if fast path failed
       const discovered = await fetchAvailableModels(cleanKey, false, preferSpeed);
       for (const model of discovered.filter((m) => !tried.has(m)).slice(0, 4)) {
         tried.add(model);
@@ -1203,7 +1488,28 @@ Yiyecek yoksa dishName:"Yemek Tespit Edilemedi", calories:0. 2-4 malzeme, 3 vita
       };
     }
 
-    return { testApiKey, analyzePhoto };
+    async function analyzePhoto(base64Jpeg, apiKey, preferredModel = 'auto', userNote = '') {
+      const noteLine = userNote.trim() ? ` Not: "${userNote.trim()}".` : '';
+      const prompt = `Uzman Türk diyetisyensin. Fotoğraftaki yemek/içecek veya paketli ürünü (marka/gramaj dahil) analiz et.${noteLine} SADECE geçerli Türkçe JSON döndür:
+{"dishName":"Ad","category":"Ana Yemek|Kahvaltı|Fit & Protein|Fast Food|Çorba & Salata|Tatlı & İçecek","emoji":"🍽️","portionDescription":"1 Porsiyon (g)","portionGrams":250,"calories":450,"protein":25,"carbs":45,"fat":16,"fiber":4,"sugar":5,"sodiumMg":650,"healthScore":7.8,"glycemicIndex":"Düşük|Orta|Yüksek","ingredients":[{"name":"Malzeme","portion":"100 g","calories":200,"protein":15}],"vitaminsAndMinerals":[{"name":"Vitamin","amount":"%30 GD","benefit":"Kısa fayda","emoji":"⚡"}],"nutritionistNote":"2 cümlelik net diyetisyen yorumu.","tips":["Öneri 1","Öneri 2"],"allergens":["Gluten"]}
+Yiyecek yoksa dishName:"Yemek Tespit Edilemedi", calories:0. 2-4 malzeme, 3 vitamin yaz.`;
+
+      return runPromptWithFallback(prompt, base64Jpeg, apiKey, preferredModel);
+    }
+
+    async function analyzeText(foodText, apiKey, preferredModel = 'auto') {
+      const cleanText = (foodText || '').trim();
+      if (!cleanText) return { ok: false, error: 'Lütfen bir yemek adı yaz.' };
+
+      const prompt = `Uzman Türk diyetisyensin. Kullanıcının yazdığı şu yemeğin/öğünün besin değerlerini gerçekçi hesapla: "${cleanText}".
+Miktar belirtildiyse (ör. 2 dilim, 150 g, yarım tabak, + ayran) tam o miktara göre hesapla; belirtilmediyse standart 1 Türk porsiyonu baz al. SADECE geçerli Türkçe JSON döndür:
+{"dishName":"Net Yemek Adı","category":"Ana Yemek|Kahvaltı|Fit & Protein|Fast Food|Çorba & Salata|Tatlı & İçecek","emoji":"🍽️","portionDescription":"1 Porsiyon (g)","portionGrams":250,"calories":450,"protein":25,"carbs":45,"fat":16,"fiber":4,"sugar":5,"sodiumMg":650,"healthScore":7.8,"glycemicIndex":"Düşük|Orta|Yüksek","ingredients":[{"name":"Malzeme","portion":"100 g","calories":200,"protein":15}],"vitaminsAndMinerals":[{"name":"Vitamin","amount":"%30 GD","benefit":"Kısa fayda","emoji":"⚡"}],"nutritionistNote":"2 cümlelik net diyetisyen yorumu.","tips":["Öneri 1","Öneri 2"],"allergens":["Gluten"]}
+2-4 malzeme, 3 vitamin yaz.`;
+
+      return runPromptWithFallback(prompt, null, apiKey, preferredModel);
+    }
+
+    return { testApiKey, analyzePhoto, analyzeText };
   })();
 
   return {

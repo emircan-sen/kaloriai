@@ -91,16 +91,19 @@
     model: localStorage.getItem(STORAGE.MODEL) || 'auto',
     iosTipDismissed: localStorage.getItem(STORAGE.IOS_TIP_DISMISSED) === '1',
 
-    // Photo Analysis state
+    // Photo & Text Analysis state
     photoDataUrl: null,
     photoBase64: null,
     photoThumbUrl: null,
     visualInspection: null,
     userNote: '',
+    dashSearchQuery: '',
     searchQuery: '',
     selectedCategory: 'Tümü',
     isAnalyzingAi: false,
+    isAnalyzingText: false,
     aiError: null,
+    textAiError: null,
 
     // Detail Sheet state
     detail: null, // { baseResult, photoUrl, isAlreadySaved, portionMult, mealTypeId }
@@ -247,6 +250,137 @@
     }
   }
 
+  async function runGeminiTextAnalysis(rawQuery) {
+    const query = (rawQuery || '').trim();
+    if (!query) return;
+    if (!state.apiKey.trim()) {
+      showToast('Yazarak AI analiz için Ayarlar\'dan ücretsiz Gemini anahtarı ekle.');
+      switchTab('settings');
+      return;
+    }
+    state.isAnalyzingText = true;
+    state.textAiError = null;
+    updateSearchResultsUI();
+
+    const res = await Gemini.analyzeText(query, state.apiKey, state.model);
+    state.isAnalyzingText = false;
+
+    if (res.ok) {
+      state.textAiError = null;
+      updateSearchResultsUI();
+      openDetailSheet(res.result, null, false, defaultMealTypeNow());
+    } else {
+      state.textAiError = res.error;
+      updateSearchResultsUI();
+    }
+  }
+
+  function matchLocalFoods(query, category = 'Tümü') {
+    const q = (query || '').trim().toLowerCase();
+    return FOODS.filter((f) => {
+      const catOk = category === 'Tümü' || f.result.category === category;
+      const qOk = !q ||
+        f.result.dishName.toLowerCase().includes(q) ||
+        f.result.category.toLowerCase().includes(q) ||
+        f.keywords.some((k) => k.toLowerCase().includes(q));
+      return catOk && qOk;
+    });
+  }
+
+  function renderTextAiPromptCard(query) {
+    const q = (query || '').trim();
+    if (q.length < 2) return '';
+    const hasKey = Boolean(state.apiKey.trim());
+    return `
+      <button class="ai-text-card" data-run-text-ai="${esc(q)}" type="button" ${state.isAnalyzingText ? 'disabled' : ''}>
+        <div class="ai-text-icon">${state.isAnalyzingText ? '<span class="spinner"></span>' : '✨'}</div>
+        <div class="ai-text-body">
+          <strong>${state.isAnalyzingText ? `"${esc(q)}" hesaplanıyor...` : `"${esc(q)}" için Yapay Zeka ile Hesapla`}</strong>
+          <small>${hasKey ? 'Kalori, protein, vitamin ve diyetisyen yorumunu ~2 saniyede çıkar' : 'Ücretsiz Gemini anahtarı ekle, yazdığın her yemeği otomatik hesaplasın'}</small>
+        </div>
+        <span class="ai-text-arrow">→</span>
+      </button>
+      ${state.textAiError ? `
+        <div class="info-banner error" style="margin-top:8px">
+          <span>⚠️</span>
+          <div>${esc(state.textAiError)}</div>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderFoodRowHtml(f) {
+    const r = f.result;
+    return `
+      <div class="food-row" data-food-id="${esc(f.id)}">
+        <div class="food-emoji">${r.emoji}</div>
+        <div class="food-info">
+          <strong>${esc(r.dishName)}</strong>
+          <small>${esc(r.portionDescription)} · P:${Math.round(r.protein)}g K:${Math.round(r.carbs)}g Y:${Math.round(r.fat)}g</small>
+        </div>
+        <div class="food-kcal">
+          <strong>${r.calories} kcal</strong>
+          <small style="color:${r.healthScore >= 8 ? 'var(--emerald-light)' : 'var(--carbs)'}">★ ${r.healthScore.toFixed(1)}</small>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindFoodSearchResultEvents(container, useSelectedPhoto) {
+    if (!container) return;
+    container.querySelectorAll('[data-run-text-ai]').forEach((btn) => {
+      btn.addEventListener('click', () => runGeminiTextAnalysis(btn.dataset.runTextAi));
+    });
+    container.querySelectorAll('[data-food-id]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const found = FOODS.find((f) => f.id === row.dataset.foodId);
+        if (!found) return;
+        const result = {
+          ...found.result,
+          analysisSource: useSelectedPhoto && state.photoDataUrl ? 'Akıllı Görsel & Besin Analizi' : 'Besin Veritabanı'
+        };
+        openDetailSheet(result, useSelectedPhoto ? state.photoDataUrl : null, false, defaultMealTypeNow());
+      });
+    });
+  }
+
+  function updateSearchResultsUI() {
+    const dashContainer = document.getElementById('dashSearchResults');
+    if (dashContainer) {
+      const q = state.dashSearchQuery.trim();
+      if (!q) {
+        dashContainer.innerHTML = '';
+        dashContainer.classList.add('hidden');
+      } else {
+        const matches = matchLocalFoods(q).slice(0, 5);
+        dashContainer.classList.remove('hidden');
+        dashContainer.innerHTML = `
+          ${renderTextAiPromptCard(q)}
+          ${matches.map(renderFoodRowHtml).join('')}
+        `;
+        bindFoodSearchResultEvents(dashContainer, false);
+      }
+    }
+
+    const analyzeContainer = document.getElementById('analyzeFoodList');
+    if (analyzeContainer) {
+      const q = state.searchQuery.trim();
+      const list = (!q && state.selectedCategory === 'Tümü' && state.visualInspection)
+        ? state.visualInspection.suggestions
+        : matchLocalFoods(q, state.selectedCategory);
+      analyzeContainer.innerHTML = `
+        ${renderTextAiPromptCard(q)}
+        ${list.map(renderFoodRowHtml).join('')}
+        ${list.length === 0 && q.length >= 2 ? `
+          <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:6px 0">
+            Hazır listede bulunamadı — yukarıdaki ✨ Yapay Zeka butonuna basarak anında hesaplatabilirsin!
+          </div>
+        ` : ''}
+      `;
+      bindFoodSearchResultEvents(analyzeContainer, true);
+    }
+  }
+
   function openDetailSheet(result, photoUrl, isAlreadySaved, mealTypeId) {
     state.detail = {
       baseResult: result,
@@ -273,7 +407,7 @@
       timestamp: Date.now(),
       dateKey: todayKey(),
       mealTypeId: state.detail.mealTypeId,
-      photoDataUrl: state.photoThumbUrl || state.detail.photoUrl || null,
+      photoDataUrl: state.detail.photoUrl ? (state.photoThumbUrl || state.detail.photoUrl) : null,
       result: scaled
     };
     state.meals = [entry, ...state.meals];
@@ -285,7 +419,10 @@
     state.photoThumbUrl = null;
     state.visualInspection = null;
     state.userNote = '';
+    state.dashSearchQuery = '';
+    state.searchQuery = '';
     state.aiError = null;
+    state.textAiError = null;
     state.tab = 'dashboard';
     render();
     showToast(`${scaled.dishName} (${scaled.calories} kcal) günlüğe eklendi!`);
@@ -477,9 +614,10 @@
           <button id="dashCameraBtn" class="btn btn-primary" type="button">📷 Fotoğraf Çek</button>
           <button id="dashGalleryBtn" class="btn btn-outline" type="button">🖼️ Galeriden At</button>
         </div>
-        <button id="dashQuickBtn" class="quick-search-strip" type="button">
-          🔍 Veya hazır Türk &amp; Dünya yemeklerinden hızlıca seç
-        </button>
+        <div class="dash-search-wrap">
+          <input id="dashFoodInput" class="dash-search-input" type="search" value="${esc(state.dashSearchQuery)}" placeholder="✍️ Veya yemek ismi yaz (örn. kıymalı börek, 2 yumurta...)" />
+          <div id="dashSearchResults" class="dash-search-results ${state.dashSearchQuery.trim() ? '' : 'hidden'}"></div>
+        </div>
       </section>
 
       <section class="card">
@@ -523,7 +661,19 @@
     });
     document.getElementById('dashCameraBtn')?.addEventListener('click', () => cameraInput.click());
     document.getElementById('dashGalleryBtn')?.addEventListener('click', () => galleryInput.click());
-    document.getElementById('dashQuickBtn')?.addEventListener('click', () => switchTab('analyze'));
+    const dashInput = document.getElementById('dashFoodInput');
+    dashInput?.addEventListener('input', (e) => {
+      state.dashSearchQuery = e.target.value;
+      state.textAiError = null;
+      updateSearchResultsUI();
+    });
+    dashInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.dashSearchQuery.trim().length >= 2) {
+        e.preventDefault();
+        runGeminiTextAnalysis(state.dashSearchQuery);
+      }
+    });
+    updateSearchResultsUI();
     document.getElementById('waterMinus')?.addEventListener('click', () => setWaterToday(getWaterToday() - 1));
     document.getElementById('waterPlus')?.addEventListener('click', () => setWaterToday(getWaterToday() + 1));
     bindMealCardEvents();
@@ -607,7 +757,7 @@
         <button id="openCustomBtn" class="link-btn" type="button">＋ Özel Ekle</button>
       </div>
 
-      <input id="foodSearchInput" class="text-input" type="search" value="${esc(state.searchQuery)}" placeholder="🔍 Yemek ara (örn. tavuk pilav, noodle, lahmacun...)" />
+      <input id="foodSearchInput" class="text-input" type="search" value="${esc(state.searchQuery)}" placeholder="✍️ Yemek ismi yaz veya ara (örn. 2 dilim börek, çiğ köfte...)" />
 
       <div class="chips-row">
         ${CATEGORIES.map((c) => `
@@ -615,22 +765,7 @@
         `).join('')}
       </div>
 
-      ${list.map((f) => {
-        const r = f.result;
-        return `
-          <div class="food-row" data-food-id="${esc(f.id)}">
-            <div class="food-emoji">${r.emoji}</div>
-            <div class="food-info">
-              <strong>${esc(r.dishName)}</strong>
-              <small>${esc(r.portionDescription)} · P:${Math.round(r.protein)}g K:${Math.round(r.carbs)}g Y:${Math.round(r.fat)}g</small>
-            </div>
-            <div class="food-kcal">
-              <strong>${r.calories} kcal</strong>
-              <small style="color:${r.healthScore >= 8 ? 'var(--emerald-light)' : 'var(--carbs)'}">★ ${r.healthScore.toFixed(1)}</small>
-            </div>
-          </div>
-        `;
-      }).join('')}
+      <div id="analyzeFoodList" class="form-stack" style="gap:10px"></div>
     `;
 
     document.getElementById('anCameraBtn')?.addEventListener('click', () => cameraInput.click());
@@ -651,30 +786,25 @@
     const searchInput = document.getElementById('foodSearchInput');
     searchInput?.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
-      const pos = e.target.selectionStart;
-      renderAnalyze();
-      const next = document.getElementById('foodSearchInput');
-      if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      state.textAiError = null;
+      updateSearchResultsUI();
+    });
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.searchQuery.trim().length >= 2) {
+        e.preventDefault();
+        runGeminiTextAnalysis(state.searchQuery);
+      }
     });
 
     mainEl.querySelectorAll('[data-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.selectedCategory = btn.dataset.cat;
-        renderAnalyze();
+        mainEl.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('active', x.dataset.cat === state.selectedCategory));
+        updateSearchResultsUI();
       });
     });
 
-    mainEl.querySelectorAll('[data-food-id]').forEach((row) => {
-      row.addEventListener('click', () => {
-        const found = FOODS.find((f) => f.id === row.dataset.foodId);
-        if (!found) return;
-        const result = {
-          ...found.result,
-          analysisSource: state.photoDataUrl ? 'Akıllı Görsel & Besin Analizi' : 'Besin Veritabanı'
-        };
-        openDetailSheet(result, state.photoDataUrl, false, defaultMealTypeNow());
-      });
-    });
+    updateSearchResultsUI();
   }
 
   function renderHistory() {
